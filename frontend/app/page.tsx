@@ -51,10 +51,14 @@ export default function Home() {
   // Bring your own key: the API spends the visitor's OpenAI key, never the
   // owner's. Kept in this browser only so it survives a reload.
   const [apiKey, setApiKey] = useState("");
+  // Starts from the saved choice, else the OS setting. Null until mounted.
+  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
 
   // Remember the repo across reloads. Storage can be blocked (private mode),
   // in which case we just fall back to the server's active repo.
   useEffect(() => {
+    const t = document.documentElement.dataset.theme;
+    setTheme(t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     try {
       setApiKey(localStorage.getItem("openai_key") ?? "");
       const saved = localStorage.getItem("repo");
@@ -152,6 +156,15 @@ export default function Home() {
   const files = done ? citedFiles(done) : [];
   const hops = done?.trace ?? [];
   const steps = Math.max(STEPS, hops.length);
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    setTheme(next);
+  }
+
   const status = indexing ? "Indexing" : busy ? "Thinking" : "Ready";
 
   return (
@@ -172,6 +185,17 @@ export default function Home() {
             </span>
           )}
         </p>
+        {theme && (
+          <button
+            type="button"
+            className="theme"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            <span className="theme-mark" aria-hidden="true" />
+            {theme === "dark" ? "Dark" : "Light"}
+          </button>
+        )}
         <a className="src" href="https://github.com/zaid-brk/repo-qa-agent" target="_blank" rel="noreferrer">
           Source
           <span aria-hidden="true">↗</span>
