@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 
-/* The model answers in markdown — headings, bold, bullets, fenced code. This
+/* The model answers in markdown: headings, bold, bullets, fenced code. This
  * renders the subset it actually emits. Everything becomes React elements, so
  * there is no dangerouslySetInnerHTML and no HTML injection from model output.
  */
@@ -63,7 +63,7 @@ function blocks(src: string, key: string): ReactNode[] {
     if (heading) {
       flushPara();
       flushList();
-      // Levels collapse to two ranks — the answers only ever nest that deep.
+      // Levels collapse to two ranks; the answers only ever nest that deep.
       const Tag = heading[1].length <= 2 ? "h3" : "h4";
       out.push(<Tag key={`${key}-h${out.length}`}>{inline(heading[2], `${key}-${out.length}`)}</Tag>);
       continue;
@@ -98,7 +98,7 @@ export function Markdown({ text }: { text: string }) {
       {text.split(/```/).map((seg, i) =>
         i % 2 ? (
           // Odd segments are fenced code; drop the language tag on the first line.
-          <pre key={i}>
+          <pre key={i} tabIndex={0}>
             <code>{seg.replace(/^[a-zA-Z]*\n/, "").replace(/\n$/, "")}</code>
           </pre>
         ) : (

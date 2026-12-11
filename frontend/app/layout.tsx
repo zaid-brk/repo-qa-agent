@@ -1,36 +1,36 @@
-import type { Metadata } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, Martian_Mono } from "next/font/google";
 import "./globals.css";
 
-// Display face is used only for the wordmark and the hop numerals. Mono is
-// content here rather than decoration — file paths and tool names are the
-// evidence the answer rests on, so they get to look like code.
-const display = Bricolage_Grotesque({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["600", "800"],
-});
-
-const sans = IBM_Plex_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const mono = IBM_Plex_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
+// Archivo for prose and the big question, Martian Mono for labels, tool names,
+// paths and code. Both carry a width axis: the wordmark runs Archivo expanded,
+// code runs Martian Mono narrow so long paths fit.
+const sans = Archivo({ variable: "--font-sans", subsets: ["latin"], axes: ["wdth"] });
+const mono = Martian_Mono({ variable: "--font-mono", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
   title: "Repo Q&A Agent",
   description: "Ask questions about any GitHub repo, answered from its source with citations",
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e7e4dc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a09" },
+  ],
+};
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Apply a saved theme before first paint so the page does not flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );
